@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local browser/profile data
+.chrome-profile-jinritemai/
+
+# Generated captures and exports
+captures/
+exports/
+
+# Local scratch files
+*.log
+*.tmp
+*.bak
+_raw_lines.txt
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Optional local env
+.env
+.venv/
+venv/
