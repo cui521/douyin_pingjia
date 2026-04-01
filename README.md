@@ -38,7 +38,7 @@
 
 ```powershell
 python export_product_review_ai_split.py `
-  --product-id 3793629091031285957 `
+  --product-id <YOUR_PRODUCT_ID> `
   --review-types 差评 `
   --llm-base-url https://example.com `
   --llm-api-key YOUR_API_KEY
@@ -127,3 +127,9 @@ python resume_staged_review_ai.py `
 当前 GitHub 仓库：
 
 `https://github.com/cui521/douyin_pingjia`
+
+## Local Product Guidance
+
+- Put private product-specific guidance in `product_guidance.local.json`.
+- Use `product_guidance.example.json` as the template.
+- `product_guidance.local.json` is gitignored and should never be committed.

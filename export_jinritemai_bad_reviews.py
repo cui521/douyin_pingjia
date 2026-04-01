@@ -9,6 +9,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlparse
@@ -94,17 +95,38 @@ LLM_STYLE_EXAMPLES = [
     "亲，抱歉让您收到碎了。烤馍本身酥脆，快递运输颠簸有些碎属正常范围呢，望理解，若碎得较多可联系客服。",
 ]
 
-PRODUCT_SPECIFIC_GUIDANCE = {
-    "3793629091031285957": "该商品只有香辣和葱香两种口味，不要提原味；如需建议换口味，只能在香辣和葱香之间切换，不要提其他不存在的口味。",
-}
+LOCAL_PRODUCT_GUIDANCE_PATH = Path(os.environ.get("JRTM_PRODUCT_GUIDANCE_FILE", "product_guidance.local.json"))
+
+
+@lru_cache(maxsize=1)
+def load_product_specific_guidance() -> dict[str, str]:
+    if not LOCAL_PRODUCT_GUIDANCE_PATH.exists():
+        return {}
+
+    try:
+        data = json.loads(LOCAL_PRODUCT_GUIDANCE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+    if not isinstance(data, dict):
+        return {}
+
+    result: dict[str, str] = {}
+    for key, value in data.items():
+        product_id = str(key).strip()
+        note = str(value).strip()
+        if product_id and note:
+            result[product_id] = note
+    return result
 
 
 def build_prompt_record(record: dict[str, Any]) -> dict[str, Any]:
     prompt_record = {k: v for k, v in record.items() if not k.startswith("_")}
     product_id = str(prompt_record.get("商品ID") or prompt_record.get("product_id") or "").strip()
     extra_notes: list[str] = []
-    if product_id and product_id in PRODUCT_SPECIFIC_GUIDANCE:
-        extra_notes.append(PRODUCT_SPECIFIC_GUIDANCE[product_id])
+    product_guidance = load_product_specific_guidance()
+    if product_id and product_id in product_guidance:
+        extra_notes.append(product_guidance[product_id])
     if extra_notes:
         prompt_record["AI补充说明"] = " ".join(extra_notes)
     return prompt_record
